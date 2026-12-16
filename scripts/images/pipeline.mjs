@@ -167,7 +167,8 @@ export async function prepareImages(input = {}) {
     const bytes = await fs.readFile(source.file);
     let meta;
     try {
-      meta = await sharp(bytes, { animated: true }).metadata();
+      // Sharp reports the page count without stacking frames against its pixel limit.
+      meta = await sharp(bytes).metadata();
     } catch (e) {
       throw new Error(`Cannot decode ${source.file}: ${e.message}`);
     }

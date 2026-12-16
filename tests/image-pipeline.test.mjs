@@ -213,6 +213,23 @@ test("corrupt source and escaping symlink fail; simple bundle mapping; tiny SVG 
   await assert.rejects(prepareImages(f), /symlink/i);
 });
 
+test("long GIFs pass through when only the stacked frames exceed the pixel limit", async (t) => {
+  const f = await fixture(t);
+  // GIF89a with a 1080 × 1020 canvas and 270 one-pixel frame updates.
+  const header = "4749463839613804fc03800000000000ffffff";
+  const frame = "2c0000000001000100000202440100";
+  await fs.writeFile(
+    path.join(f.root, "static/long.gif"),
+    Buffer.from(header + frame.repeat(270) + "3b", "hex"),
+  );
+  const { images } = await prepareImages(f);
+  const entry = images["/long.gif"];
+  assert.equal(entry.width, 1080);
+  assert.equal(entry.height, 1020);
+  assert.equal(entry.disposition, "animated");
+  assert.deepEqual(entry.variants, []);
+});
+
 test("animated passthrough, lean browser selection, corrupt/missing derivatives and header contracts", async (t) => {
   const f = await fixture(t);
   await f.image("same.png", 70);
