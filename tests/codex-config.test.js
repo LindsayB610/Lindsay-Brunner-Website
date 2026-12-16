@@ -25,8 +25,8 @@ const requiredChecks = [
     pattern: /args = \[[^\]]*"\/Users\/lindsaybrunner\/Developer\/GUPPI\/mcp\/src\/server\.mjs"/m,
   },
   {
-    label: 'personal-creative profile',
-    pattern: /"--profile", "personal-creative"/m,
+    label: 'personal-lb-com profile',
+    pattern: /"--profile", "personal-lb-com"/m,
   },
   {
     label: 'website workspace root',

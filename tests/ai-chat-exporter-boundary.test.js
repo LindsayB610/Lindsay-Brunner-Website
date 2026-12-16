@@ -1,8 +1,8 @@
+const ts = require('typescript');
 const fs = require('fs');
 const path = require('path');
 const {
   assert,
-  exists,
   read,
   report,
   root,
@@ -73,26 +73,88 @@ function listFiles(relativeDir) {
   return files.sort();
 }
 
-listFiles('src/react')
-  .filter((file) => /\.(tsx?|jsx?)$/.test(file))
-  .forEach((file) => {
-    EXPORTER_PACKAGES.forEach((exporterPackage) => {
-      assert(!read(file).includes(exporterPackage), `${file} should not import ${exporterPackage}`, failures);
-    });
-  });
-
-EXPORTER_PACKAGES.forEach((exporterPackage) => {
-  assert(!read('vite.config.ts').includes(exporterPackage), `vite.config.ts should not reference ${exporterPackage}`, failures);
-});
-
-if (exists('assets/react')) {
-  listFiles('assets/react')
-    .filter((file) => /\.(js|css)$/.test(file))
-    .forEach((file) => {
-      EXPORTER_PACKAGES.forEach((exporterPackage) => {
-        assert(!read(file).includes(exporterPackage), `${file} should not include ${exporterPackage}`, failures);
-      });
-    });
+function exporterPackage(id) {
+  const normalized = id.replaceAll('\\', '/').split(/[?#]/)[0];
+  const name = normalized.split('/node_modules/').pop().split('/')[0];
+  return EXPORTER_PACKAGES.includes(name) ? name : undefined;
 }
 
-report(failures, '✅ AI Chat Exporter bundle boundaries passed.');
+// Check module specifiers, including require() calls that Vite may leave intact.
+// The Claude snapshot command legitimately contains the package name as text.
+function checkImports(file, code, errors) {
+  for (const { fileName } of ts.preProcessFile(code, true, true).importedFiles) {
+    if (exporterPackage(fileName)) errors.push(`${file} should not import ${fileName}`);
+  }
+}
+
+for (const file of ['vite.config.ts', ...listFiles('src/react')]) {
+  if (/\.[cm]?[jt]sx?$/.test(file)) checkImports(file, read(file), failures);
+}
+
+// Vite retains module IDs even when minification erases package names.
+// Include lazy chunks and dependencies reached through shared helpers.
+async function checkBuild(build, config, errors) {
+  await build({
+    ...config,
+    logLevel: 'error',
+    build: { write: false, minify: true, ...config.build },
+    plugins: [{
+      name: 'check-browser-exporter-dependencies',
+      generateBundle(_, bundle) {
+        const ids = [...this.getModuleIds()];
+        if (config.root) {
+          assert(ids.some(id => id.endsWith('/src/react/ai-chat-exporter.tsx')),
+            'The production graph must include the AI Chat Exporter entry', errors);
+        }
+        for (const id of ids) {
+          if (exporterPackage(id)) errors.push(`Browser graph includes ${id}`);
+        }
+        for (const output of Object.values(bundle)) {
+          if (output.type === 'chunk') checkImports(output.fileName, output.code, errors);
+        }
+      },
+    }, ...(config.plugins || [])],
+  });
+}
+
+async function main() {
+  const { build } = await import('vite');
+  const errors = [];
+  checkImports('command.js', 'console.log("claude-thread-exporter --claude-url")', errors);
+  checkImports('direct.js', 'import "chatgpt-thread-exporter"', errors);
+  checkImports('lazy.js', 'import("claude-thread-exporter/snapshot")', errors);
+  checkImports('common.js', 'require("chatgpt-thread-exporter/cli")', errors);
+  assert(errors.length === 3 && !errors.some(error => error.includes('command.js')),
+    'Only actual exporter imports should fail the source check', failures);
+
+  // Use synthetic dependencies so the regression test never runs a server CLI.
+  const modules = {
+    entry: 'import "helper"; console.log("claude-thread-exporter --claude-url")',
+    helper: 'import "/node_modules/chatgpt-thread-exporter/index.js"; import("/node_modules/claude-thread-exporter/snapshot.js")',
+    '/node_modules/chatgpt-thread-exporter/index.js': 'console.log(1)',
+    '/node_modules/claude-thread-exporter/snapshot.js': 'console.log(2)',
+  };
+  const leaks = [];
+  await checkBuild(build, {
+    configFile: false,
+    publicDir: false,
+    build: { rollupOptions: { input: 'entry' } },
+    plugins: [{
+      name: 'fixture-modules',
+      resolveId(id) { if (Object.hasOwn(modules, id)) return id; },
+      load(id) { return modules[id]; },
+    }],
+  }, leaks);
+  for (const name of EXPORTER_PACKAGES) {
+    assert(leaks.some(error => error.includes(`/node_modules/${name}/`)),
+      `Minified transitive dependency on ${name} went undetected`, failures);
+  }
+
+  await checkBuild(build, { root }, failures);
+  report(failures, '✅ AI Chat Exporter bundle boundaries passed.');
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
