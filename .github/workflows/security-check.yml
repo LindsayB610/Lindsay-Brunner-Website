@@ -139,7 +139,6 @@ jobs:
           echo "node_latest=$NODE_LATEST" >> $GITHUB_OUTPUT
       
       - name: Generate report
-        id: report
         run: |
           REPORT="## 🔒 Monthly Security & Dependency Check Report\n\n"
           REPORT+="**Date:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')\n\n"
@@ -288,23 +287,22 @@ jobs:
           REPORT+="### 📊 Full Reports\n\n"
           REPORT+="<details>\n<summary>Hugo Version Check</summary>\n\n"
           REPORT+="\`\`\`json\n"
-          REPORT+="$(cat hugo-status.json 2>/dev/null || echo 'Unable to generate report')\n"
-          REPORT+="\`\`\`\n\n"
+          # Expand Markdown line breaks only. Keep JSON escapes literal.
+          printf '%b%s\n' "$REPORT" "$(cat hugo-status.json 2>/dev/null || echo 'Unable to generate report')" > report.md
+          REPORT="\`\`\`\n\n"
           REPORT+="</details>\n\n"
           REPORT+="<details>\n<summary>Dependencies Check</summary>\n\n"
           REPORT+="\`\`\`json\n"
-          REPORT+="$(cat deps-status.json 2>/dev/null || echo 'Unable to generate report')\n"
-          REPORT+="\`\`\`\n\n"
+          # Expand Markdown line breaks only. Keep JSON escapes literal.
+          printf '%b%s\n' "$REPORT" "$(cat deps-status.json 2>/dev/null || echo 'Unable to generate report')" >> report.md
+          REPORT="\`\`\`\n\n"
           REPORT+="</details>\n\n"
           REPORT+="---\n\n"
           REPORT+="*This is an automated monthly check. To run manually:*\n"
           REPORT+="- \`npm run check:hugo\` - Check Hugo version\n"
           REPORT+="- \`npm run check:dependencies\` - Check all dependencies\n"
           
-          echo "$REPORT" > report.md
-          echo "report<<EOF" >> $GITHUB_OUTPUT
-          echo "$REPORT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          printf '%b' "$REPORT" >> report.md
       
       - name: Determine if issue needed
         id: needs-issue
@@ -326,7 +324,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const report = `${{ steps.report.outputs.report }}`;
+            const report = require('node:fs').readFileSync('report.md', 'utf8');
             
             // Determine title and labels
             let title = 'Monthly Security & Dependency Check';

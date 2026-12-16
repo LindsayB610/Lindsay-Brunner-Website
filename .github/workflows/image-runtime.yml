@@ -22,6 +22,8 @@ jobs:
           hugo-version: '0.152.2'
           extended: true
       - run: npm ci
+      - name: Test monthly issue reports offline
+        run: node --test tests/monthly-issue-reports.test.js
       - name: Install dedicated headless Chromium only
         run: npx playwright install --with-deps --only-shell chromium
       - name: Browser-free canonical build and source fixtures

@@ -54,7 +54,7 @@ jobs:
               UPDATE_AVAILABLE=$(cat hugo-status.json | jq -r '.updateAvailable // false')
               CURRENT_VERSION=$(cat hugo-status.json | jq -r '.currentVersion // "unknown"')
               LATEST_VERSION=$(cat hugo-status.json | jq -r '.latestVersion // "unknown"')
-              VERSION_BEHIND=$(cat hugo-status.json | jq -r '.versionBehind // null')
+              VERSION_BEHIND=$(cat hugo-status.json | jq -c '.versionBehind // null')
             else
               echo "Invalid JSON in hugo-status.json"
               SECURITY_ISSUES="false"
@@ -79,7 +79,6 @@ jobs:
           echo "version_behind=$VERSION_BEHIND" >> $GITHUB_OUTPUT
       
       - name: Generate report
-        id: report
         run: |
           REPORT="## 🔍 Hugo Version Check Report\n\n"
           REPORT+="**Date:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')\n\n"
@@ -136,24 +135,22 @@ jobs:
           REPORT+="### 📋 Detailed Information\n\n"
           REPORT+="<details>\n<summary>Click to view full JSON report</summary>\n\n"
           REPORT+="\`\`\`json\n"
-          REPORT+="$(cat hugo-status.json 2>/dev/null || echo 'Unable to generate full report')\n"
-          REPORT+="\`\`\`\n\n"
+          # Expand Markdown line breaks only. Keep JSON escapes literal.
+          printf '%b%s\n' "$REPORT" "$(cat hugo-status.json 2>/dev/null || echo 'Unable to generate full report')" > report.md
+          REPORT="\`\`\`\n\n"
           REPORT+="</details>\n\n"
           REPORT+="---\n\n"
           REPORT+="**💡 Tip:** Run \`npm run check:hugo\` locally anytime to check your Hugo version.\n\n"
           REPORT+="*This is an automated monthly check. Issues are created when updates are available or security issues are detected.*\n"
           
-          echo "$REPORT" > report.md
-          echo "report<<EOF" >> $GITHUB_OUTPUT
-          echo "$REPORT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          printf '%b' "$REPORT" >> report.md
       
       - name: Create or update issue
         if: steps.parse-status.outputs.security_issues == 'true' || steps.parse-status.outputs.update_available == 'true'
         uses: actions/github-script@v9
         with:
           script: |
-            const report = `${{ steps.report.outputs.report }}`;
+            const report = require('node:fs').readFileSync('report.md', 'utf8');
             const title = `${{ steps.parse-status.outputs.security_issues == 'true' && '🚨 Hugo Security Update Required' || '💡 Hugo Update Available' }} - ${{ steps.parse-status.outputs.current_version }} → ${{ steps.parse-status.outputs.latest_version }}`;
             
             // Create email-friendly summary at the very top
