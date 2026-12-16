@@ -73,21 +73,11 @@ export const imageConfig = {
       "targetSha256": "c43ff143e936ec690e2e46508a308844bf78be50f98454f9e8ccbcdb0034a51c"
     }
   },
-  budgetExceptions: [
-    {
-      sourceUrl: "/images/pork-shoulder-two-pieces-new.jpg",
-      documentUrl:
-        "/recipes/2026-01-14/recipe-sous-vide-pulled-pork-arbys-bbq/",
-      profile: "body",
-      width: 1600,
-      maxBytes: 401000,
-      owner: "Website maintenance",
-      reviewedOn: "2026-10-27",
-      reviewDate: "2026-11-27",
-      reason:
-        "Measured q85 output is 400438 bytes, 438 bytes over the provisional ceiling. Preserve approved photo quality; no encoder reduction.",
-    },
-  ],
+  // Spend more encoding time on the detailed 1600px photo to keep q85 under 400 KB.
+  webpEffortByWidth: {
+    "/images/pork-shoulder-two-pieces-new.jpg": { 1600: 6 },
+  },
+  budgetExceptions: [],
   requireHeaders: true,
 };
 export const profiles = {

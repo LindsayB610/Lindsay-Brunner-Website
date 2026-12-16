@@ -231,7 +231,11 @@ export async function prepareImages(input = {}) {
       for (const requestedWidth of widths)
         for (const format of formats) {
           const actualWidth = Math.min(width, requestedWidth);
+          const effort = format === "webp" && !lossless
+            ? config.webpEffortByWidth?.[source.url]?.[actualWidth]
+            : undefined;
           const encoder = {
+            effort,
             format,
             width: actualWidth,
             quality: config.photoQuality,
@@ -260,7 +264,7 @@ export async function prepareImages(input = {}) {
               transform = transform.webp(
                 lossless
                   ? { lossless: true }
-                  : { quality: config.photoQuality },
+                  : { quality: config.photoQuality, effort },
               );
             else if (format === "png")
               transform = transform.png({ compressionLevel: 9 });
