@@ -179,7 +179,7 @@
     "name": {{ .Site.Params.author | jsonify }}
   },
   "datePublished": {{ (.Date.UTC.Format "2006-01-02T15:04:05Z") | jsonify }},
-  "description": {{ .Params.description | jsonify }}{{ if .Params.prepTime }},
+  "description": {{ .Description | jsonify }}{{ if .Params.prepTime }},
   "prepTime": {{ .Params.prepTime | jsonify }}{{ end }}{{ if .Params.cookTime }},
   "cookTime": {{ .Params.cookTime | jsonify }}{{ end }}{{ if .Params.totalTime }},
   "totalTime": {{ .Params.totalTime | jsonify }}{{ end }}{{ if .Params.recipeYield }},

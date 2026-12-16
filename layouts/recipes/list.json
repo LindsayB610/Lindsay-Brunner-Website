@@ -6,15 +6,15 @@
   {{- if $index }},{{ end }}
   {
     "title": {{ $recipe.Title | jsonify }},
-    {{- if $recipe.Params.description }}
-    "description": {{ $recipe.Params.description | jsonify }},
+    {{- if $recipe.Description }}
+    "description": {{ $recipe.Description | jsonify }},
     {{- end }}
     {{- if $recipe.Params.subtitle }}
     "subtitle": {{ $recipe.Params.subtitle | jsonify }},
     {{- end }}
     "date": {{ ($recipe.Date.Format "2006-01-02T15:04:05Z07:00") | jsonify }},
-    {{- if $recipe.Params.slug }}
-    "slug": {{ $recipe.Params.slug | jsonify }},
+    {{- if $recipe.Slug }}
+    "slug": {{ $recipe.Slug | jsonify }},
     {{- end }}
     {{- if $recipe.Params.recipeCategory }}
     "recipeCategory": {{ $recipe.Params.recipeCategory | jsonify }},

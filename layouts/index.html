@@ -4,7 +4,7 @@
 {{ range $recentBlog }}
   {{ $blogItems = $blogItems | append (dict
     "title" .Title
-    "description" (or .Params.subtitle .Params.description .Summary)
+    "description" (or .Params.subtitle .Description .Summary)
     "date" (.Date.Format "Jan 2, 2006")
     "href" .RelPermalink
   ) }}

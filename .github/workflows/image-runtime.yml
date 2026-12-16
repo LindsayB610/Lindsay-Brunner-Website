@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.152.2'
+          hugo-version: '0.172.3'
           extended: true
       - run: npm ci
       - name: Test monthly issue reports offline

@@ -1,6 +1,6 @@
 title = "LB"
 baseURL = "https://lindsaybrunner.com"
-languageCode = "en-us"
+locale = "en-us"
 
 DefaultContentLanguage = "en"
 SectionPagesMenu = "main"

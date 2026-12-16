@@ -18,7 +18,7 @@
 
       <h1>{{ .Title }}</h1>
 
-      {{ if and (.Params.description) (ne .Section "blog") }}
+      {{ if and (.Description) (ne .Section "blog") }}
       <p
         style="
           font-size: 1.25rem;
@@ -27,7 +27,7 @@
           font-style: italic;
         "
       >
-        {{ .Params.description }}
+        {{ .Description }}
       </p>
       {{ end }}
     </header>

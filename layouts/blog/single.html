@@ -18,7 +18,7 @@
 
       <h1>{{ .Title }}</h1>
 
-      {{ if .Params.description }}
+      {{ if .Description }}
       <p
         style="
           font-size: 1.25rem;
@@ -27,7 +27,7 @@
           font-style: italic;
         "
       >
-        {{ .Params.description }}
+        {{ .Description }}
       </p>
       {{ end }}
     </header>
@@ -187,7 +187,7 @@
   {{- else }}
   "dateModified": {{ (.Date.UTC.Format "2006-01-02T15:04:05Z") | jsonify }},
   {{- end }}
-  "description": {{ .Params.description | jsonify }},
+  "description": {{ .Description | jsonify }},
   "author": {
     "@type": "Person",
     "name": {{ .Site.Params.author | jsonify }},

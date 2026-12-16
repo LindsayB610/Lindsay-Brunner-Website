@@ -36,7 +36,7 @@ Visit the live site at: [lindsaybrunner.com](https://lindsaybrunner.com)
 
 ## 🛠 Tech Stack
 
-- **Static Site Generator**: [Hugo](https://gohugo.io/) v0.152.2 (pinned in `netlify.toml`)
+- **Static Site Generator**: [Hugo](https://gohugo.io/) v0.172.3 (pinned in `netlify.toml` and `.github/workflows/image-runtime.yml`)
 - **Interactive Pages**: React islands bundled with Vite for the homepage and About page
 - **Styling**: Custom CSS with modern design principles and responsive layouts
 - **UI Components**: Aceternity UI components adapted into the local React island layer
@@ -53,7 +53,7 @@ Before you begin, ensure you have the following installed:
 
 - [Node.js](https://nodejs.org/) 24 LTS (specified in `.nvmrc`; use `nvm install && nvm use` if you use nvm)
 - [npm](https://www.npmjs.com/) 11.x (bundled with Node.js 24)
-- [Hugo](https://gohugo.io/installation/) v0.152.2 (Netlify provides the pinned build binary; install the same version locally for `npm run dev` and `npm run build`)
+- [Hugo](https://gohugo.io/installation/) v0.172.3 (Netlify provides the pinned build binary; install the same version locally for `npm run dev` and `npm run build`)
 
 ## 🏃‍♀️ Quick Start
 
@@ -131,7 +131,7 @@ Tests use this browser without opening windows or personal browser profiles. See
 - `npm run test:recipe-template` - Recipe template structure validation
 - `npm run test:dietary` - Dietary label validation (allowed values, no duplicates)
 - `npm run test:mobile` - Static and rendered mobile/responsive validation
-- `npm run test:netlify-build` - Guard Netlify's native Hugo pin, deterministic installation, matching Node versions across local and CI settings, and the absence of `hugo-bin`
+- `npm run test:netlify-build` - Guard matching Hugo pins in Netlify and image runtime CI, deterministic installation, matching Node versions across local and CI settings, and the absence of `hugo-bin`
 - `npm run test:dependency-runtime` - Exercise YAML safety, image conversion and colors, and the exporter's actual rate limiter with the real Blobs SDK and an in-memory transport
 - `npm run test:ai-exporter` - Validate both exporter providers, request handling, browser interactions, client bundle boundaries, and real fixture-based Markdown/PDF rendering
 

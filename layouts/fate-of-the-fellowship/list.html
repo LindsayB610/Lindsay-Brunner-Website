@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ $fateData := index site.Data "fate-of-the-fellowship" }}
+{{ $fateData := index hugo.Data "fate-of-the-fellowship" }}
 {{ $heroMetadata := index $fateData "heroes" }}
 {{ $objectiveMetadata := index $fateData "objectives" }}
 {{ $sessionData := index $fateData "sessions" }}

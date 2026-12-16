@@ -1,6 +1,6 @@
 {{ define "main" }}
-{{ $games := site.Data.nemesis.games }}
-{{ $sessionData := site.Data.nemesis.sessions }}
+{{ $games := hugo.Data.nemesis.games }}
+{{ $sessionData := hugo.Data.nemesis.sessions }}
 {{ $sessions := slice }}
 {{ if $sessionData }}
   {{ $sessions = sort $sessionData "date" "desc" }}

@@ -6,7 +6,7 @@
   {{ if .IsHome }}{{ .Site.Title }}{{ else if .Params.browser_title }}{{
   .Params.browser_title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}
 </title>
-<meta name="description" content="{{ if .Params.description }}{{ .Params.description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
+<meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
 <meta name="author" content="{{ .Site.Params.author }}" />
 
 <link rel="canonical" href="{{ .Permalink }}" />
@@ -16,12 +16,12 @@
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
 <meta property="og:url" content="{{ .Permalink }}" />
 <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else if .Params.browser_title }}{{ .Params.browser_title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}" />
-<meta property="og:description" content="{{ if .Params.description }}{{ .Params.description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
+<meta property="og:description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
 <meta property="og:site_name" content="{{ .Site.Title }}" />
 {{ if $pageOg }}
   <meta property="og:image" content="{{ $pageOg | absURL }}" />
-{{ else if and (eq .Section "recipes") .Params.slug }}
-  {{ $slug := .Params.slug }}
+{{ else if and (eq .Section "recipes") .Slug }}
+  {{ $slug := .Slug }}
   {{ if hasPrefix $slug "recipe-" }}
     {{ $slug = substr $slug 7 }}
   {{ end }}
@@ -43,11 +43,11 @@
   {{ end }}
 {{ end }}
 <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else if .Params.browser_title }}{{ .Params.browser_title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}" />
-<meta name="twitter:description" content="{{ if .Params.description }}{{ .Params.description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
+<meta name="twitter:description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
 {{ if $pageOg }}
   <meta name="twitter:image" content="{{ $pageOg | absURL }}" />
-{{ else if and (eq .Section "recipes") .Params.slug }}
-  {{ $slug := .Params.slug }}
+{{ else if and (eq .Section "recipes") .Slug }}
+  {{ $slug := .Slug }}
   {{ if hasPrefix $slug "recipe-" }}
     {{ $slug = substr $slug 7 }}
   {{ end }}
