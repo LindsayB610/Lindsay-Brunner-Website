@@ -147,7 +147,7 @@ function checkBuiltFallbacks() {
     'Developer audience research',
     'Mentorship and enablement',
     'Trusted by the best',
-    'Companies Lindsay has worked with include Okta, Braze, Builder.io, ngrok, Split, Parasail, and Masterpoint.',
+    'Companies Lindsay has worked with include Okta, Temporal, Braze, Builder.io, ngrok, Split, Parasail, and Masterpoint.',
     'Samples beat adjectives',
     'A tiny desktop home for the tools I actually use.',
     'I built this',
@@ -530,6 +530,7 @@ function checkHomepageSourceContent() {
     'Ghostwriting and POV',
     'Content rescue missions',
     'Okta',
+    'Temporal',
     'Split',
     'ngrok',
     'Builder.io',
@@ -537,6 +538,7 @@ function checkHomepageSourceContent() {
     'Parasail',
     'Masterpoint',
     '/images/logos/okta.svg',
+    '/images/logos/temporal.svg',
     '/images/logos/braze.svg',
     '/images/logos/builder.svg',
     '/images/logos/ngrok.svg',
@@ -675,7 +677,7 @@ function checkHomepageSourceContent() {
   const logoSources = [...logoCloud.matchAll(/src: "([^"]+)"/g)].map((match) => match[1]);
   const uniqueLogoTitles = new Set(logoTitles);
   const uniqueLogoSources = new Set(logoSources);
-  assert(logoTitles.length === 7, 'homepage logo cloud should define exactly one source entry per company');
+  assert(logoTitles.length === 8, 'homepage logo cloud should define exactly one source entry per company');
   assert(
     uniqueLogoTitles.size === logoTitles.length,
     'homepage logo cloud should not define duplicate company titles',
@@ -883,6 +885,7 @@ function checkLogoAssets() {
 
   [
     'static/images/logos/okta.svg',
+    'static/images/logos/temporal.svg',
     'static/images/logos/braze.svg',
     'static/images/logos/builder.svg',
     'static/images/logos/ngrok.svg',

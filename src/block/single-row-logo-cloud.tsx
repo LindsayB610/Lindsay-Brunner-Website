@@ -15,6 +15,13 @@ const LOGOS = [
     className: "h-6 max-w-[118px] invert",
   },
   {
+    id: "temporal",
+    title: "Temporal",
+    src: "/images/logos/temporal.svg",
+    sizes: "112px",
+    className: "h-7 max-w-[112px]",
+  },
+  {
     id: "braze",
     title: "Braze",
     src: "/images/logos/braze.svg",
