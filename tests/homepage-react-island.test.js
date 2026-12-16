@@ -174,6 +174,11 @@ function checkBuiltFallbacks() {
       /<div id=["']homepage-root["']>\s*<section class=["']hero["']>/.test(home),
     'built homepage should include meaningful static HTML inside the React mount point',
   );
+  assert(
+    home.indexOf('Trusted by the best') < home.indexOf('What I Do'),
+    'homepage fallback should show companies before services',
+  );
+  assertIncludes(about, 'teams at Temporal', 'built About introduction');
   const workshopFallbackIndex = home.indexOf('A tiny desktop home for the tools I actually use.');
   const contactFallbackIndex = home.indexOf('Bring Me Your Weird Content Problem');
   const footerIndex = home.indexOf('site-footer');
@@ -509,6 +514,12 @@ function checkHomepageSourceContent() {
   const homepage = read('src/react/homepage.tsx');
   const hero = read('src/block/hero-section-with-beams-and-grid.tsx');
   const contact = read('src/block/contact-section-with-shader.tsx');
+  const logosIndex = homepage.indexOf('<SingleRowLogoCloud />');
+  assert(
+    logosIndex > homepage.indexOf('<HeroSectionWithBeamsAndGrid />') &&
+      logosIndex < homepage.indexOf('<Eyebrow>What I do</Eyebrow>'),
+    'homepage should show the logo row between the hero and services',
+  );
   const logoCloud = read('src/block/single-row-logo-cloud.tsx');
   const featureSection = read('src/components/features-section-demo-2.tsx');
   const reactStyles = read('src/react/styles.css');
@@ -728,6 +739,7 @@ function checkAboutSourceContent() {
   console.log('👤 Checking about page React source content...');
 
   const about = read('src/react/about.tsx');
+  assertIncludes(about, 'teams at Temporal', 'React About introduction');
   const timeline = read('src/components/ui/timeline.tsx');
   const layout = read('layouts/about/single.html');
   const headPartial = read('layouts/partials/head.html');

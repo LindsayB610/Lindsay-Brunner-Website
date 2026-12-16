@@ -77,6 +77,12 @@ function Homepage() {
     <div className="overflow-hidden bg-site-black">
       <HeroSectionWithBeamsAndGrid />
 
+      <section className="px-6 py-10 md:py-14">
+        <div className="mx-auto max-w-7xl">
+          <SingleRowLogoCloud />
+        </div>
+      </section>
+
       <section className="px-6 py-16 md:py-20">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 max-w-3xl">
@@ -87,12 +93,6 @@ function Homepage() {
             </p>
           </div>
           <FeaturesSectionWithHoverEffects />
-        </div>
-      </section>
-
-      <section className="px-6 py-10 md:py-14">
-        <div className="mx-auto max-w-7xl">
-          <SingleRowLogoCloud />
         </div>
       </section>
 

@@ -205,7 +205,8 @@ function AboutIntro({ portrait }: { portrait: HTMLImageElement | null }) {
           <p>
             I&apos;m a content-and-DevRel hybrid who has built a career
             translating scary-sounding tech into copy that normal humans, and
-            skeptical CXOs, can trust. These days, I freelance with teams that
+            skeptical CXOs, can trust. I&apos;ve worked with teams at Temporal, Builder.io, and ngrok.
+            These days, I freelance with teams that
             need clearer strategy, sharper technical content, better launch
             messaging, or a sane way to use AI without turning the whole
             content operation into beige soup.
